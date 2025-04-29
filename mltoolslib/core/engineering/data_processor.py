@@ -3,9 +3,9 @@ from pyspark.sql import DataFrame
 from pyspark.errors import PySparkException
 from pyspark.sql.utils import AnalysisException
 
-from pygen.service.spark.spark_session import SparkSession
-from pygen.service.log.auto_logger import AutoLogMixin
-from pygen.core.common.exceptions import DataReadError, DataWriteError
+from service.spark.spark_session import SparkSession
+from service.log.auto_logger import AutoLogMixin
+from core.common.exceptions import DataReadError, DataWriteError
 
 
 class DataProcessor(AutoLogMixin):
