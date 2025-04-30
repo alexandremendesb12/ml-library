@@ -1,16 +1,17 @@
-from sklearn.ensemble import RandomForestClassifier
-from service.ml.evaluators.classification import ClassificationEvaluator
-from service.ml.trainers.base_trainer import BaseTrainer
-from infra.mlflow.tracker import MlflowTracker
+from mltoolslib.service.ml.evaluators.classification import ClassificationEvaluator
+from mltoolslib.service.ml.trainers.base_trainer import BaseTrainer
+from mltoolslib.infra.mlflow.tracker import MlflowTracker
 
 class ClassificationTrainer(BaseTrainer):
     """
-    Trainer para problemas de classificação supervisionada.
+    Trainer genérico para modelos de classificação.
+    Aceita qualquer estimador compatível com .fit() e .predict().
     """
 
-    def __init__(self, tracker: MlflowTracker):
+    def __init__(self, tracker: MlflowTracker, model, evaluator=None):
         self.tracker = tracker
-        self.evaluator = ClassificationEvaluator()
+        self.model = model
+        self.evaluator = evaluator or ClassificationEvaluator()
 
     def train(
         self,
@@ -25,19 +26,20 @@ class ClassificationTrainer(BaseTrainer):
     ):
         self.tracker.start_run(run_name=run_name)
 
-        model = RandomForestClassifier()
-        model.fit(X_train, y_train)
+        # Train
+        self.model.fit(X_train, y_train)
 
-        preds = model.predict(X_val)
+        # Predict
+        preds = self.model.predict(X_val)
 
         # Avaliação
         metrics = self.evaluator.evaluate(y_val, preds)
 
-        # Tracking
-        self.tracker.log_params(model.get_params())
+        # Log no MLflow
+        self.tracker.log_params(self.model.get_params())
         self.tracker.log_metrics(metrics)
         self.tracker.log_model(
-            model, 
+            self.model, 
             artifact_path="model", 
             input_example=input_example, 
             X_sample=X_sample, 
@@ -46,4 +48,4 @@ class ClassificationTrainer(BaseTrainer):
 
         self.tracker.end_run()
 
-        return model
+        return self.model

@@ -1,7 +1,7 @@
 from mlflow import log_params, log_metrics, set_experiment, start_run, end_run
 from typing import Any, Dict, Optional
-from core.common.exceptions import MlflowTrackingError
-from service.log.auto_logger import AutoLogMixin
+from mltoolslib.core.common.exceptions import MlflowTrackingError
+from mltoolslib.service.log.auto_logger import AutoLogMixin
 
 
 class MlflowTracker(AutoLogMixin):

@@ -1,7 +1,7 @@
 import logging
 import inspect
 import functools
-from service.log.logger import Logger
+from mltoolslib.service.log.logger import Logger
 
 def auto_log(logger):
     """
