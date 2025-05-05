@@ -1,5 +1,5 @@
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
-from service.ml.evaluators.base_evaluator import BaseEvaluator
+from mltoolslib.service.ml.evaluators.base_evaluator import BaseEvaluator
 from typing import Dict
 import numpy as np
 

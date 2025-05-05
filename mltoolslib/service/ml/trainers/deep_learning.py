@@ -1,3 +1,4 @@
+from mltoolslib.core.ml.model_wrapper import ModelWrapper
 from mltoolslib.service.ml.evaluators.deep_learning import DeepLearningEvaluator
 from mltoolslib.service.ml.trainers.base_trainer import BaseTrainer
 from mltoolslib.infra.mlflow.tracker import MlflowTracker
@@ -26,7 +27,8 @@ class DeepLearningTrainer(BaseTrainer):
         metrics = self.evaluator.evaluate(y_val, preds)
 
         if hasattr(self.model, "get_params"):
-            self.tracker.log_params(self.model.get_params())
+            wrapper = ModelWrapper(self.model)
+            self.tracker.log_params(wrapper.get_params())
 
         self.tracker.log_metrics(metrics)
         self.tracker.log_model(

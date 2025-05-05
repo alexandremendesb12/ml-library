@@ -1,23 +1,25 @@
-from sklearn.metrics import silhouette_score, davies_bouldin_score
-from service.ml.evaluators.base_evaluator import BaseEvaluator
 from typing import Dict
-import numpy as np
+from sklearn.metrics import silhouette_score, calinski_harabasz_score, davies_bouldin_score
+from mltoolslib.service.ml.evaluators.base_evaluator import BaseEvaluator
 
 class ClusteringEvaluator(BaseEvaluator):
     """
-    Avaliador para problemas de clustering (não supervisionados).
+    Avaliador para algoritmos de clustering não supervisionado.
     """
 
-    def evaluate(self, X: np.ndarray, labels: np.ndarray) -> Dict[str, float]:
+    def evaluate(self, X, labels) -> Dict[str, float]:
         metrics = {}
         try:
-            metrics["silhouette_score"] = silhouette_score(X, labels)
+            metrics["silhouette"] = silhouette_score(X, labels)
         except Exception:
-            metrics["silhouette_score"] = -1
-
+            metrics["silhouette"] = -1.0
         try:
-            metrics["davies_bouldin_score"] = davies_bouldin_score(X, labels)
+            metrics["calinski_harabasz"] = calinski_harabasz_score(X, labels)
         except Exception:
-            metrics["davies_bouldin_score"] = -1
+            metrics["calinski_harabasz"] = -1.0
+        try:
+            metrics["davies_bouldin"] = davies_bouldin_score(X, labels)
+        except Exception:
+            metrics["davies_bouldin"] = -1.0
 
         return metrics

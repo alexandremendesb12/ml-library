@@ -1,24 +1,37 @@
-from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, roc_auc_score
-from mltoolslib.service.ml.evaluators.base_evaluator import BaseEvaluator
 from typing import Dict
+import numpy as np
+from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score, log_loss
+from mltoolslib.service.ml.evaluators.base_evaluator import BaseEvaluator
 
 class ClassificationEvaluator(BaseEvaluator):
     """
-    Avaliador para problemas de classificação.
+    Avaliador para modelos de classificação.
     """
 
-    def evaluate(self, y_true, y_pred) -> Dict[str, float]:
-        metrics = {
-            "accuracy": accuracy_score(y_true, y_pred),
-            "precision": precision_score(y_true, y_pred, average="macro", zero_division=0),
-            "recall": recall_score(y_true, y_pred, average="macro", zero_division=0),
-            "f1_score": f1_score(y_true, y_pred, average="macro", zero_division=0)
-        }
+    def __init__(self, average: str = "macro"):
+        self.average = average
 
-        # Tentativa opcional de calcular ROC AUC
+    def evaluate(self, y_true, y_pred) -> Dict[str, float]:
+        metrics = {}
+
+        # Corrige probabilidades para rótulos
+        if isinstance(y_pred, np.ndarray) and len(y_pred.shape) > 1:
+            try:
+                y_pred = np.argmax(y_pred, axis=1)
+            except Exception:
+                raise ValueError("y_pred está em formato inválido para métricas de classificação.")
+
         try:
-            metrics["roc_auc"] = roc_auc_score(y_true, y_pred, multi_class='ovr')
-        except Exception:
-            metrics["roc_auc"] = -1  # Se não for possível calcular (ex: classes únicas)
+            metrics["accuracy"] = accuracy_score(y_true, y_pred)
+            metrics["precision"] = precision_score(y_true, y_pred, average=self.average, zero_division=0)
+            metrics["recall"] = recall_score(y_true, y_pred, average=self.average, zero_division=0)
+            metrics["f1_score"] = f1_score(y_true, y_pred, average=self.average, zero_division=0)
+        except Exception as e:
+            raise ValueError(f"Erro ao calcular métricas de classificação: {e}")
+
+        try:
+            metrics["log_loss"] = log_loss(y_true, y_pred)
+        except:
+            metrics["log_loss"] = -1.0
 
         return metrics
