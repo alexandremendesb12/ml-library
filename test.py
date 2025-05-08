@@ -21,11 +21,8 @@ def test_dl_model(model, X_train, y_train, X_val, y_val, name: str):
     print(f"🔧 Testando modelo DL: {name}")
 
     wrapper = ModelWrapper(model)
+    
     print(f"🔍 Tipo inferido: {wrapper.get_model_type()}")
-
-    if wrapper.get_model_type() != "deep_learning":
-        print("⚠️ Este modelo não é considerado de Deep Learning pela factory.")
-        return
 
     tracker = MlflowTracker(experiment_name="deep_learning_test_exp")
     trainer = TrainerFactory.create(model=model, tracker=tracker)
@@ -46,11 +43,9 @@ def test_dl_model(model, X_train, y_train, X_val, y_val, name: str):
 def main():
     os.environ["MLFLOW_TRACKING_URI"] = "file:./mlruns"
 
-    # Dados base
     data = load_iris()
     X_train, X_val, y_train, y_val = train_test_split(data.data, data.target, test_size=0.2, random_state=42)
 
-    # Somente modelo Keras
     model_name = "KerasSequential"
     model = build_dl_model(input_shape=X_train.shape[1], output_classes=3)
 

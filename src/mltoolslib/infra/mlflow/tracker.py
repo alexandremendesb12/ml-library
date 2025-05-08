@@ -48,21 +48,30 @@ class MlflowTracker(AutoLogMixin):
 
     def log_model(self, model, artifact_path: str, input_example: Any = None, X_sample: Any = None, y_sample: Any = None):
         try:
-            import mlflow.sklearn
             from mlflow.models.signature import infer_signature
-            
-            # Inferir assinatura se input_sample for fornecido
+            import mlflow.pyfunc
+            import tempfile
+            from mltoolslib.core.ml.model_wrapper import ModelWrapper
+
             signature = None
             if X_sample is not None and y_sample is not None:
                 signature = infer_signature(X_sample, model.predict(X_sample))
-            
-            mlflow.sklearn.log_model(
-                sk_model=model,
-                artifact_path=artifact_path,
-                input_example=input_example,
-                signature=signature
-            )
-            self.logger.debug(f"Modelo logado em {artifact_path} com assinatura")
+
+            wrapper = ModelWrapper(model)
+
+            with tempfile.TemporaryDirectory() as tmp_dir:
+                wrapper.save_model(tmp_dir)
+
+                mlflow.pyfunc.log_model(
+                    artifact_path=artifact_path,
+                    python_model=wrapper,
+                    artifacts={"model_path": tmp_dir},
+                    input_example=input_example,
+                    signature=signature
+                )
+
+            self.logger.debug(f"Modelo logado com sucesso em {artifact_path} via wrapper universal")
+
         except Exception as e:
             self.logger.error(f"Erro ao logar modelo: {e}")
             raise MlflowTrackingError(f"Falha ao logar modelo em {artifact_path}") from e

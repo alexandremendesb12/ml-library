@@ -1,6 +1,9 @@
 import numpy as np
 import re
+import os
+import cloudpickle
 from sklearn.base import is_classifier, is_regressor
+import mlflow.pyfunc
 
 MODEL_TYPE_MAP = {
     "classifier": [
@@ -29,29 +32,27 @@ def infer_model_type_from_name(name: str, type_map: dict) -> str:
     return "generic"
 
 
-class ModelWrapper:
+class ModelWrapper(mlflow.pyfunc.PythonModel):
     """
-    Wrapper universal para modelos de machine learning e deep learning.
+    Wrapper universal compatível com mlflow.pyfunc.PythonModel,
+    para qualquer modelo de ML/DL.
     """
 
-    def __init__(self, model):
+    def __init__(self, model=None):
         self.model = model
 
-    def __call__(self, X):
-        return self.predict(X)
-
-    def predict(self, X):
+    def predict(self, context, model_input):
         if hasattr(self.model, "predict") and callable(self.model.predict):
-            return self.model.predict(X)
+            return self.model.predict(model_input)
         elif hasattr(self.model, "__call__"):
-            return self.model(X)
+            return self.model(model_input)
         raise NotImplementedError("O modelo não possui método de predição reconhecido.")
 
     def predict_proba(self, X):
         if hasattr(self.model, "predict_proba") and callable(self.model.predict_proba):
             return self.model.predict_proba(X)
         try:
-            logits = self.predict(X)
+            logits = self.predict(None, X)
             if len(logits.shape) == 1:
                 return np.vstack([1 - logits, logits]).T
             return self._softmax(logits)
@@ -83,7 +84,6 @@ class ModelWrapper:
         model_name = type(self.model).__name__
         inferred = infer_model_type_from_name(model_name, MODEL_TYPE_MAP)
 
-        # fallback para sklearn
         try:
             if inferred == "generic":
                 if is_classifier(self.model):
@@ -98,3 +98,15 @@ class ModelWrapper:
         if hasattr(self.model, "get_params"):
             return self.model.get_params()
         return {}
+
+    def save_model(self, path):
+        model_file = os.path.join(path, "model.pkl")
+        with open(model_file, "wb") as f:
+            cloudpickle.dump(self.model, f)
+
+
+    def load_context(self, context):
+        import os
+        model_file = os.path.join(context.artifacts["model_path"], "model.pkl")
+        with open(model_file, "rb") as f:
+            self.model = cloudpickle.load(f)
