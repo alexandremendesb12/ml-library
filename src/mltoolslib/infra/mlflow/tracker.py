@@ -9,15 +9,15 @@ class MlflowTracker(AutoLogMixin):
     Wrapper seguro e padronizado para rastreamento de experimentos via MLflow Tracking API.
     """
 
-    def __init__(self, experiment_name: str):
+    def __init__(self, experiment_path: str):
         super().__init__(name="MlflowTracker", level="DEBUG")
         try:
-            set_experiment(experiment_name)
-            self.experiment_name = experiment_name
-            self.logger.debug(f"Experimento setado para: {experiment_name}")
+            set_experiment(experiment_path)
+            self.experiment_path = experiment_path
+            self.logger.debug(f"Experimento setado para: {experiment_path}")
         except Exception as e:
-            self.logger.error(f"Erro ao configurar experimento {experiment_name}: {e}")
-            raise MlflowTrackingError(f"Falha ao configurar o experimento: {experiment_name}") from e
+            self.logger.error(f"Erro ao configurar experimento {experiment_path}: {e}")
+            raise MlflowTrackingError(f"Falha ao configurar o experimento: {experiment_path}") from e
 
     def start_run(self, run_name: Optional[str] = None):
         try:
