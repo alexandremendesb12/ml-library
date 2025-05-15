@@ -59,23 +59,27 @@ class MlflowTracker(AutoLogMixin):
             from mltoolslib.core.ml.model_wrapper import ModelWrapper
             import tensorflow as tf
 
+            # Gera a assinatura do modelo
             signature = None
             if X_sample is not None and y_sample is not None:
                 signature = infer_signature(X_sample, model.predict(X_sample))
 
-            model_type = type(model).__module__
-
-            if "tensorflow" in model_type or "keras" in model_type:
+            # Detecta tipo de modelo
+            if isinstance(model, tf.keras.Model):
+                # Modelo Keras: usar integração oficial
                 mlflow.tensorflow.log_model(
                     model,
                     artifact_path=artifact_path,
                     input_example=input_example,
                     signature=signature,
-                    registered_model_name=registered_model_name
+                    registered_model_name=registered_model_name  # <-- Aqui salva no Model Registry
                 )
                 self.logger.debug(f"Modelo Keras salvo e registrado como '{registered_model_name}'")
+
             else:
+                # Modelos genéricos via pyfunc
                 wrapper = ModelWrapper(model)
+
                 persist_path = f"/dbfs/tmp/ml_models/{artifact_path.replace('/', '_')}"
                 os.makedirs(persist_path, exist_ok=True)
                 wrapper.save_model(persist_path)
@@ -86,7 +90,7 @@ class MlflowTracker(AutoLogMixin):
                     artifacts={"model_path": persist_path},
                     input_example=input_example,
                     signature=signature,
-                    registered_model_name=registered_model_name  # 💡 REGISTRA NO MODEL REGISTRY
+                    registered_model_name=registered_model_name
                 )
                 self.logger.debug(f"Modelo genérico salvo e registrado como '{registered_model_name}'")
 
