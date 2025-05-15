@@ -45,32 +45,50 @@ class MlflowTracker(AutoLogMixin):
             self.logger.error(f"Erro ao logar métricas: {e}")
             raise MlflowTrackingError("Falha ao logar múltiplas métricas") from e
 
-
-    def log_model(self, model, artifact_path: str, input_example: Any = None, X_sample: Any = None, y_sample: Any = None):
+    def log_model(
+        self, model, artifact_path: str,
+        input_example: Any = None,
+        X_sample: Any = None, y_sample: Any = None,
+        registered_model_name: Optional[str] = None
+    ):
         try:
             from mlflow.models.signature import infer_signature
+            import mlflow.tensorflow
             import mlflow.pyfunc
-            import tempfile
+            import os
             from mltoolslib.core.ml.model_wrapper import ModelWrapper
+            import tensorflow as tf
 
             signature = None
             if X_sample is not None and y_sample is not None:
                 signature = infer_signature(X_sample, model.predict(X_sample))
 
-            wrapper = ModelWrapper(model)
+            model_type = type(model).__module__
 
-            with tempfile.TemporaryDirectory() as tmp_dir:
-                wrapper.save_model(tmp_dir)
+            if "tensorflow" in model_type or "keras" in model_type:
+                mlflow.tensorflow.log_model(
+                    model,
+                    artifact_path=artifact_path,
+                    input_example=input_example,
+                    signature=signature,
+                    registered_model_name=registered_model_name
+                )
+                self.logger.debug(f"Modelo Keras salvo e registrado como '{registered_model_name}'")
+            else:
+                wrapper = ModelWrapper(model)
+                persist_path = f"/dbfs/tmp/ml_models/{artifact_path.replace('/', '_')}"
+                os.makedirs(persist_path, exist_ok=True)
+                wrapper.save_model(persist_path)
 
                 mlflow.pyfunc.log_model(
                     artifact_path=artifact_path,
                     python_model=wrapper,
-                    artifacts={"model_path": tmp_dir},
+                    artifacts={"model_path": persist_path},
                     input_example=input_example,
-                    signature=signature
+                    signature=signature,
+                    registered_model_name=registered_model_name  # 💡 REGISTRA NO MODEL REGISTRY
                 )
-
-            self.logger.debug(f"Modelo logado com sucesso em {artifact_path} via wrapper universal")
+                self.logger.debug(f"Modelo genérico salvo e registrado como '{registered_model_name}'")
 
         except Exception as e:
             self.logger.error(f"Erro ao logar modelo: {e}")

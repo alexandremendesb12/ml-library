@@ -41,8 +41,6 @@ def test_dl_model(model, X_train, y_train, X_val, y_val, name: str):
     print(f"✅ Treinamento de {name} finalizado!\n")
 
 def main():
-    os.environ["MLFLOW_TRACKING_URI"] = "file:./mlruns"
-
     data = load_iris()
     X_train, X_val, y_train, y_val = train_test_split(data.data, data.target, test_size=0.2, random_state=42)
 

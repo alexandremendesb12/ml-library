@@ -4,11 +4,6 @@ from mltoolslib.service.ml.trainers.base_trainer import BaseTrainer
 from mltoolslib.infra.mlflow.tracker import MlflowTracker
 
 class ClassificationTrainer(BaseTrainer):
-    """
-    Trainer genérico para modelos de classificação.
-    Aceita qualquer estimador compatível com .fit() e .predict().
-    """
-
     def __init__(self, tracker: MlflowTracker, model, evaluator=None):
         self.tracker = tracker
         self.model = model
@@ -23,20 +18,16 @@ class ClassificationTrainer(BaseTrainer):
         y_val,
         input_example=None, 
         X_sample=None, 
-        y_sample=None
+        y_sample=None,
+        registered_model_name: str = None
     ):
         self.tracker.start_run(run_name=run_name)
 
-        # Train
         self.model.fit(X_train, y_train)
-
-        # Predict
         preds = self.model.predict(X_val)
 
-        # Avaliação
         metrics = self.evaluator.evaluate(y_val, preds)
 
-        # Log no MLflow
         wrapper = ModelWrapper(self.model)
         self.tracker.log_params(wrapper.get_params())
         self.tracker.log_metrics(metrics)
@@ -45,9 +36,9 @@ class ClassificationTrainer(BaseTrainer):
             artifact_path="model", 
             input_example=input_example, 
             X_sample=X_sample, 
-            y_sample=y_sample
+            y_sample=y_sample,
+            registered_model_name=registered_model_name
         )
 
         self.tracker.end_run()
-
         return self.model

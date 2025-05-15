@@ -17,7 +17,8 @@ class DeepLearningTrainer(BaseTrainer):
         run_name: str,
         X_train, y_train,
         X_val, y_val,
-        input_example=None, X_sample=None, y_sample=None
+        input_example=None, X_sample=None, y_sample=None,
+        registered_model_name: str = None  # <-- Adicionado aqui
     ):
         self.tracker.start_run(run_name=run_name)
 
@@ -36,7 +37,8 @@ class DeepLearningTrainer(BaseTrainer):
             artifact_path="model",
             input_example=input_example,
             X_sample=X_sample,
-            y_sample=y_sample
+            y_sample=y_sample,
+            registered_model_name=registered_model_name  # <-- Passa para o tracker
         )
 
         self.tracker.end_run()

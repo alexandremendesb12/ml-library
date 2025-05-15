@@ -23,16 +23,24 @@ class TrainerFactory:
             Trainer adequado à tarefa do modelo.
         """
         wrapped = ModelWrapper(model)
-        model_type = wrapped.get_model_type()
+        model_type = wrapped.get_model_type().lower()
 
-        if "classifier" in model_type or hasattr(model, "predict_proba"):
-            return ClassificationTrainer(tracker=tracker, model=model)
-        elif "regressor" in model_type or "linearregression" in model_type:
-            return RegressionTrainer(tracker=tracker, model=model)
-        elif "kmeans" in model_type or "clustering" in model_type:
-            return ClusteringTrainer(tracker=tracker, model=model)
-        elif model_type in {"keras", "torch", "sequential"}:
+        # Deep Learning primeiro (Keras, Torch etc)
+        if model_type == "deep_learning":
             return DeepLearningTrainer(tracker=tracker, model=model)
+
+        # Classificação tradicional
+        elif model_type == "classifier" or hasattr(model, "predict_proba"):
+            return ClassificationTrainer(tracker=tracker, model=model)
+
+        # Regressão
+        elif model_type == "regressor":
+            return RegressionTrainer(tracker=tracker, model=model)
+
+        # Agrupamento
+        elif model_type == "clustering":
+            return ClusteringTrainer(tracker=tracker, model=model)
+
+        # Fallback seguro: classificador
         else:
-            # Fallback: tenta classificação como padrão
             return ClassificationTrainer(tracker=tracker, model=model)

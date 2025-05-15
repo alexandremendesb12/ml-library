@@ -82,16 +82,22 @@ class ModelWrapper(mlflow.pyfunc.PythonModel):
 
     def get_model_type(self):
         model_name = type(self.model).__name__
+        module_name = type(self.model).__module__.lower()
+
         inferred = infer_model_type_from_name(model_name, MODEL_TYPE_MAP)
 
-        try:
-            if inferred == "generic":
+        if "tensorflow" in module_name or "keras" in module_name or "torch" in module_name:
+            return "deep_learning"
+
+        if inferred == "generic":
+            try:
                 if is_classifier(self.model):
                     return "classifier"
                 elif is_regressor(self.model):
                     return "regressor"
-        except Exception:
-            pass
+            except Exception:
+                pass
+
         return inferred
 
     def get_params(self):
@@ -103,7 +109,6 @@ class ModelWrapper(mlflow.pyfunc.PythonModel):
         model_file = os.path.join(path, "model.pkl")
         with open(model_file, "wb") as f:
             cloudpickle.dump(self.model, f)
-
 
     def load_context(self, context):
         import os

@@ -4,8 +4,6 @@ from mltoolslib.service.ml.trainers.base_trainer import BaseTrainer
 from mltoolslib.infra.mlflow.tracker import MlflowTracker
 
 class ClusteringTrainer(BaseTrainer):
-    """Trainer genérico para modelos de clustering."""
-
     def __init__(self, tracker: MlflowTracker, model, evaluator=None):
         self.tracker = tracker
         self.model = model
@@ -15,7 +13,8 @@ class ClusteringTrainer(BaseTrainer):
         self,
         run_name: str,
         X,
-        input_example=None, X_sample=None, y_sample=None
+        input_example=None, X_sample=None, y_sample=None,
+        registered_model_name: str = None
     ):
         self.tracker.start_run(run_name=run_name)
 
@@ -34,7 +33,8 @@ class ClusteringTrainer(BaseTrainer):
             artifact_path="model",
             input_example=input_example,
             X_sample=X_sample,
-            y_sample=y_sample
+            y_sample=y_sample,
+            registered_model_name=registered_model_name
         )
 
         self.tracker.end_run()
