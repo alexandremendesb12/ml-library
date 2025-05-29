@@ -24,6 +24,8 @@ class DeepLearningEvaluator(BaseEvaluator):
         self.average = average
 
     def evaluate(self, y_true, y_pred) -> Dict[str, float]:
+        y_true = np.array(y_true)
+        y_pred = np.array(y_pred)
         metrics = {}
 
         # Se vierem probabilidades ou one-hot, faz argmax
