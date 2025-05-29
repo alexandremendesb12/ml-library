@@ -2,6 +2,7 @@ from mltoolslib.core.ml.model_wrapper import ModelWrapper
 from mltoolslib.service.ml.evaluators.classification import ClassificationEvaluator
 from mltoolslib.service.ml.trainers.base_trainer import BaseTrainer
 from mltoolslib.infra.mlflow.tracker import MlflowTracker
+from mltoolslib.core.common.exceptions import PipelineExecutionError
 
 class ClassificationTrainer(BaseTrainer):
     def __init__(self, tracker: MlflowTracker, model, evaluator=None):
@@ -21,24 +22,29 @@ class ClassificationTrainer(BaseTrainer):
         y_sample=None,
         registered_model_name: str = None
     ):
-        self.tracker.start_run(run_name=run_name)
+        try:
+            self.tracker.start_run(run_name=run_name)
 
-        self.model.fit(X_train, y_train)
-        preds = self.model.predict(X_val)
+            self.model.fit(X_train, y_train)
+            preds = self.model.predict(X_val)
 
-        metrics = self.evaluator.evaluate(y_val, preds)
+            metrics = self.evaluator.evaluate(y_val, preds)
 
-        wrapper = ModelWrapper(self.model)
-        self.tracker.log_params(wrapper.get_params())
-        self.tracker.log_metrics(metrics)
-        self.tracker.log_model(
-            self.model, 
-            artifact_path="model", 
-            input_example=input_example, 
-            X_sample=X_sample, 
-            y_sample=y_sample,
-            registered_model_name=registered_model_name
-        )
+            wrapper = ModelWrapper(self.model)
+            self.tracker.log_params(wrapper.get_params())
+            self.tracker.log_metrics(metrics)
+            self.tracker.log_model(
+                self.model, 
+                artifact_path="model", 
+                input_example=input_example, 
+                X_sample=X_sample, 
+                y_sample=y_sample,
+                registered_model_name=registered_model_name
+            )
 
-        self.tracker.end_run()
-        return self.model
+            self.tracker.end_run()
+            return self.model
+
+        except Exception as e:
+            self.tracker.end_run()  # Garante o fechamento da sessão
+            raise PipelineExecutionError(f"[ClassificationTrainer] Erro no treinamento: {e}") from e
