@@ -1,5 +1,5 @@
-from mlflow import log_params, log_metrics, set_experiment, start_run, end_run
-from typing import Any, Dict, Optional
+from mlflow import log_params, log_metrics, set_experiment, start_run, end_run, log_artifact
+from typing import Any, Dict, Optional, List
 from mltoolslib.core.common.exceptions import MlflowTrackingError
 from mltoolslib.service.log.auto_logger import AutoLogMixin
 
@@ -27,6 +27,13 @@ class MlflowTracker(AutoLogMixin):
         except Exception as e:
             self.logger.error(f"Erro ao iniciar run {run_name}: {e}")
             raise MlflowTrackingError(f"Falha ao iniciar run {run_name}") from e
+
+    def log_artifact(self, metric: Any):
+        try:
+            log_artifact(metric)
+        except Exception as e:
+            self.logger.error(f"Erro ao logar artefato: {e}")
+            raise MlflowTrackingError("Falha ao logar artefato") from e
 
     def log_params(self, params: Dict[str, Any]):
         try:
