@@ -13,11 +13,12 @@ import mlflow
 
 class DeepLearningTrainer(BaseTrainer):
     """Trainer genérico para modelos de deep learning (Keras, PyTorch etc)."""
-    def __init__(self, tracker: MlflowTracker, model, evaluator=None, fit_params=None):
+    def __init__(self, tracker: MlflowTracker, model, evaluator=None, fit_params=None, patience=None):
         self.tracker = tracker
         self.model = model
         self.evaluator = evaluator or DeepLearningEvaluator()
         self.fit_params = fit_params or {}
+        self.patience = patience
 
     def train(
         self, run_name, X_train, y_train, X_val, y_val,
@@ -29,8 +30,8 @@ class DeepLearningTrainer(BaseTrainer):
 
             # === EarlyStopping se não estiver nos callbacks ===
             from tensorflow.keras.callbacks import EarlyStopping
-            if "callbacks" not in self.fit_params:
-                self.fit_params["callbacks"] = [EarlyStopping(monitor="val_loss", patience=5, restore_best_weights=True)]
+            if "callbacks" not in self.fit_params and self.patience is not None:
+                self.fit_params["callbacks"] = [EarlyStopping(monitor="val_loss", patience=self.patience, restore_best_weights=True)]
 
             # === Treinamento ===
             history = self.model.fit(
