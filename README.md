@@ -1,40 +1,119 @@
-# ml-library
+# 🧠 ML Tools Library (`ml-library`)
 
-This is a library for machine learning tasks. It provides various functionalities for training, evaluating, and deploying machine learning models.
+Biblioteca modular e extensível desenvolvida em **Python** para acelerar o ciclo de desenvolvimento de projetos de **Machine Learning**, com foco em **performance**, **qualidade de código** e **reutilização**.
 
-## Features
+O projeto foi criado para engenheiros e cientistas de dados que buscam uma **base robusta**, **econômica** e **de alta performance** para rotinas comuns de ML — desde pré-processamento e engenharia de features até avaliação e deploy de modelos.
 
-- **Training**: The library supports training different types of models, including classification, regression, clustering, and deep learning models.
-- **Evaluation**: It provides evaluation metrics and tools for assessing the performance of trained models.
-- **Model Wrapping**: The library allows wrapping any machine learning model, making it compatible with MLflow's PythonModel interface.
-- **Logging**: It supports logging model parameters, metrics, and artifacts using MLflow.
-- **Auto-Logging**: The library automatically logs model parameters and metrics using a customizable logger.
+---
 
-## Installation
+## 🚀 Principais Funcionalidades
 
-To install the ml-library, you can use pip:
+- ✅ **Pré-processamento de dados** — limpeza, normalização, codificação, balanceamento, imputação etc.
+- 🧩 **Engenharia de features** — geração automática e transformação eficiente.
+- 🤖 **Modelagem** — abstrações simples para treinamento, validação cruzada e comparação de modelos.
+- 📊 **Avaliação e métricas** — cálculos padronizados de métricas de classificação, regressão e clustering.
+- 🧱 **Utilitários gerais** — funções auxiliares para logging, tratamento de exceções, serialização de modelos e manipulação de dados.
 
-```shell
-pip install ml-library
+---
+
+## 🏗️ Estrutura do Projeto
+
+```
+ml-library/
+│
+├── src/
+│   └── mltoolslib/
+│       ├── preprocessing/
+│       ├── feature_engineering/
+│       ├── modeling/
+│       ├── evaluation/
+│       └── utils/
+│
+├── tests/
+│   ├── test_preprocessing.py
+│   ├── test_modeling.py
+│   └── ...
+│
+├── setup.py
+├── requirements.txt
+└── README.md
 ```
 
-## Usage
-To use the ml-library, you can import the necessary modules and functions from the library. Here's an example:
-```shell
-from mltoolslib import ml
+---
 
-# Train a classification model
-model = ml.train_classification(X_train, y_train, X_val, y_val, model_params)
-# Evaluate the model
-metrics = ml.evaluate_classification(model, X_val, y_val)
-# Log the model and metrics using MLflow
-ml.log_model(model, X_sample, y_sample, registered_model_name="my_model")
-ml.log_metrics(metrics)
+## ⚙️ Instalação
+
+Clone o repositório e instale o pacote localmente:
+
+```bash
+git clone https://github.com/alexandremendesb12/ml-library.git
+cd ml-library
+pip install -e .
 ```
-For more details, refer to the documentation and examples provided in the codebase.
 
-## Contributing
-Contributions are welcome! If you find any issues or have suggestions for improvements, please open an issue or submit a pull request.
+Para garantir reprodutibilidade, use um ambiente virtual (ex: `venv`, `conda`) e instale as dependências:
 
-## License
-This project is licensed under the MIT License. See the LICENSE file for details.
+```bash
+pip install -r requirements.txt
+```
+
+---
+
+## 💡 Exemplo de Uso
+
+```python
+from mltoolslib.preprocessing import DataCleaner
+from mltoolslib.modeling import ModelTrainer
+
+# Limpeza e preparação de dados
+cleaner = DataCleaner(strategy='mean')
+df_clean = cleaner.fit_transform(df)
+
+# Treinamento de modelo
+trainer = ModelTrainer(model='random_forest')
+trainer.fit(df_clean, target='price')
+
+# Avaliação
+metrics = trainer.evaluate()
+print(metrics)
+```
+
+---
+
+## 🧪 Testes
+
+Execute os testes com `pytest`:
+
+```bash
+pytest -v
+```
+
+Para verificar a cobertura de código:
+
+```bash
+pytest --cov=mltoolslib
+```
+
+---
+
+## 🧱 Boas Práticas de Desenvolvimento
+
+- Código aderente ao **PEP8**
+- Tipagem estática com **MyPy**
+- Testes unitários com **pytest**
+- Validação contínua via **GitHub Actions**
+
+---
+
+## 🧭 Roadmap
+
+- [ ] Publicar pacote no PyPI
+- [ ] Adicionar notebooks de exemplos reais
+
+---
+
+## 👨‍💻 Autor
+
+**Alexandre Mendes**  
+Engenheiro de Dados  
+[GitHub](https://github.com/alexandremendesb12)
